@@ -1,0 +1,13 @@
+# This file lets you install CremonaSketch as a pip package by issuing the command:
+# pip install -e .
+# (don't forget the dot!)
+
+[project]
+name="cremonasketch"
+version="0.0.1"
+dependencies = [
+    "svg.py"
+]
+
+[tool.setuptools]
+py-modules = ["cremonasketch"]
