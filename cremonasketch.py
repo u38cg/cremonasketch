@@ -29,8 +29,17 @@ Line            A line between two Points. Since this is usually a finished outl
 
 import svg
 from typing import Union
-from os import startfile
 from math import pi, sin, cos, atan2
+import os, sys, subprocess
+
+# Utility to open file on render, cross-platform:
+
+def open_file(filename):
+    if sys.platform == "win32":
+        os.startfile(filename)
+    else:
+        opener = "open" if sys.platform == "darwin" else "xdg-open"
+        subprocess.call([opener, filename])
 
 # drawing units:    must be a unit recognised by SVG.
 #                   it is recommended to stick to mm
@@ -104,7 +113,7 @@ class Canvas_:
         with open(filename, "w") as f:
             f.write(self.svg.as_str())
         if start:
-            startfile(filename)
+            open_file(filename)
 
 
 canvas_ = Canvas_()
@@ -456,7 +465,7 @@ class InfiniteLine:
         p2=Point(draw=False),
         dx=0,
         dy=0,
-        mult=100,
+        mult=10000,
         draw=False,
         style=infinite_line_style,
     ):
