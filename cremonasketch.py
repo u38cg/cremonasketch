@@ -12,8 +12,8 @@ Classes
 
 Canvas_:        This class is not intended to be used by the user.  A canvas object is instantiated by the module and written
                 to by other classes as required.  The user calls render() to render the finished SVG
-Point:          A point and optional label in the x-y plane.  Note we use the computer graphics representation of y, where
-                y increases going down the page.
+Point:          A point and optional label in the x-y plane.  Note we use the computer graphics y-axis, where
+                y increases going down the page or screen.
 Circle:         A circle and optional label.
 CircleArc       An arc of a circle, given a circle and two points defining the start and end of the arc. Since this is usually
                 a finished outline, the default style is bolder in width.
@@ -27,12 +27,18 @@ Line            A line between two Points. Since this is usually a finished outl
 
 """
 
-import svg
-from typing import Union
 from math import pi, sin, cos, atan2
-import os, sys, subprocess
+import os
+import sys
+import subprocess
+
+from typing import Union
+
+import svg
+
 
 # Utility to open file on render, cross-platform:
+
 
 def open_file(filename):
     if sys.platform == "win32":
@@ -40,6 +46,7 @@ def open_file(filename):
     else:
         opener = "open" if sys.platform == "darwin" else "xdg-open"
         subprocess.call([opener, filename])
+
 
 # drawing units:    must be a unit recognised by SVG.
 #                   it is recommended to stick to mm
@@ -98,12 +105,14 @@ class Canvas_:
         for element in elements:
             self.elements.append(element)
 
-    def render(self, filename, start=False):
+    def render(
+        self, filename, start=False, min_x=None, min_y=None, width=None, height=None
+    ):
         """calculate the lower left corner and add on allowance for margins, then build SVG object and render it to filename"""
-        width = self.max_x - self.min_x + 2 * margin
-        height = self.max_y - self.min_y + 2 * margin
-        min_x = self.min_x - margin
-        min_y = self.min_y - margin
+        width = width if width is not None else self.max_x - self.min_x + 2 * margin
+        height = height if height is not None else self.max_y - self.min_y + 2 * margin
+        min_x = min_x if min_x is not None else self.min_x - margin
+        min_y = min_y if min_y is not None else self.min_y - margin
         self.svg = svg.SVG(
             width=str(width) + units,
             height=str(height) + units,
@@ -114,15 +123,16 @@ class Canvas_:
             f.write(self.svg.as_str())
         if start:
             open_file(filename)
+        print(f"Viewbox ({min_x=}, {min_y=}, {width=}, {height=})")
 
 
 canvas_ = Canvas_()
 
 
-def render(filename, start=False):
+def render(filename, start=False, min_x=None, min_y=None, width=None, height=None):
     """Called by the user to render the SVG and write to a file.  The start parameter if True asks the operating system to
     attempt to open the SVG using the default program."""
-    canvas_.render(filename, start)
+    canvas_.render(filename, start, min_x, min_y, width, height)
 
 
 class Point:
@@ -343,8 +353,8 @@ class CircleArc:
         draw=False,
         style=arc_style,
     ):
-        """Draw an arc counter-clockwise with centre, edge points from the
-        direction definined by point p1 to  the direction defined by p2"""
+        """Draw an arc clockwise with centre, edge points from the
+        direction defined by point p1 to the direction defined by p2"""
         self.label = label
         self.centre = centre
         self.edge = edge
@@ -561,7 +571,7 @@ def HorizontalLine(
     p=Point(draw=False),
     dx=0,
     dy=0,
-    mult=100,
+    mult=10000,
     draw=False,
     style=infinite_line_style,
 ):
@@ -576,7 +586,7 @@ def VerticalLine(
     p=Point(draw=False),
     dx=0,
     dy=0,
-    mult=100,
+    mult=10000,
     draw=False,
     style=infinite_line_style,
 ):
