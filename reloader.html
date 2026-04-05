@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG Auto Reload</title>
+    <script>
+        function loadSVG() {
+            const svgContainer = document.getElementById('svgContainer');
+            const svgFilePath = 'out.svg';  // Path to your SVG file
+
+            fetch(svgFilePath)
+                .then(response => response.text())  // Get the SVG as text
+                .then(svgContent => {
+                    svgContainer.innerHTML = svgContent;  // Insert the SVG content into the container
+                })
+                .catch(error => console.error('Error loading SVG:', error));
+        }
+
+        setInterval(loadSVG, 1000);  // Reload every 5 seconds
+
+        // Initial load of the SVG
+        window.onload = loadSVG;
+    </script>
+</head>
+
+<body>
+    <div id="svgContainer">
+        <!-- SVG will be injected here -->
+    </div>
+</body>
+
+</html>

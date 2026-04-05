@@ -41,3 +41,10 @@ the backticks):
 
 You should now be able to import from anywhere in the same way as a regular Python package.
 
+## Reloader
+
+For convenience, a simple html page which automatically reloads the svg output is provided.  In a terminal, run `python -m http.server`
+
+This will start a simple web server on your local machine. In your web browser, go to `http://localhost:8000/reloader.html`.  This will automatically refresh once per second with any changes you make to the image.
+
+Note that the page expects your output file to be called out.svg.  
