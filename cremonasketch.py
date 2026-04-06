@@ -108,7 +108,8 @@ class Canvas_:
     def render(
         self, filename, start=False, min_x=None, min_y=None, width=None, height=None
     ):
-        """calculate the lower left corner and add on allowance for margins, then build SVG object and render it to filename"""
+        """calculate the lower left corner and add on allowance for margins, then build SVG object and render it to filename.
+        Alternatively the caller can specify their own viewbox"""
         width = width if width is not None else self.max_x - self.min_x + 2 * margin
         height = height if height is not None else self.max_y - self.min_y + 2 * margin
         min_x = min_x if min_x is not None else self.min_x - margin
@@ -262,6 +263,8 @@ class Circle:
         draw=False,
         style=circle_style,
     ):
+        """Circle object centred on Point centre, passing through Point edge.  Available methods: intersect_circle
+        (find intersections of two circles), elements, paint."""
         self.label = label
         self.centre = centre
         self.edge = edge
@@ -318,6 +321,7 @@ class Circle:
         return p1.choose(p2, how=how, label=label, dx=dx, dy=dy, draw=draw)
 
     def elements(self):
+        """Return the SVG elements to draw the Circle"""
         return [
             svg.Text(
                 class_="label-text",
@@ -414,7 +418,7 @@ class CircleArc:
 
     def arc_path(self):
         """
-        return SVG path string
+        Internal method: manufacture and return SVG path string for self
         """
 
         # radius
@@ -445,6 +449,7 @@ class CircleArc:
         return f"M {x1} {y1} A {r} {r} 0 {large_arc} {sweep} {x2} {y2}"
 
     def elements(self):
+        """Return the SVG elements to draw the CircleArc"""
         return [
             svg.Path(d=self.arc_path(), **self.style),
             svg.Text(
@@ -458,6 +463,7 @@ class CircleArc:
         ]
 
     def paint(self):
+        # this is a bit simple and could be improved to take account of where the arc is actually painted
         bounds = [
             self.centre.x - self.radius,
             self.centre.y - self.radius,
@@ -479,6 +485,7 @@ class InfiniteLine:
         draw=False,
         style=infinite_line_style,
     ):
+        """A nominally infinite line through Points p1, p2"""
         self.label = label
         self.p1 = p1
         self.p2 = p2
@@ -529,6 +536,7 @@ class InfiniteLine:
         return p1.choose(other=p2, how=how, label=label, dx=dx, dy=dy, draw=draw)
 
     def elements(self):
+        """Return the SVG elements to draw the InfiniteLine"""
         # We don't at this time know the viewBox, so we just take the two points, locate them on the current bounds
         # and multiply them by 100 and hope that's enough. If not, the user can increase mult.
 
@@ -674,6 +682,7 @@ class Line:
         return Point(x=x, y=y, label=label, dx=dx, dy=dy, draw=draw)
 
     def elements(self):
+        """Return the SVG elements to draw the Line"""
         return [
             svg.Text(
                 class_="label-text",
